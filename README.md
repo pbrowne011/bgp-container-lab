@@ -1,21 +1,37 @@
 # BGP Lab for SREs – Self-Study Guide
 
-Welcome to the **BGP Lab for SREs**! This lab is designed to help you develop a solid understanding of BGP and networking fundamentals and troubleshooting techniques, enabling you to effectively manage and optimize network routing in large-scale environments.
+Welcome to the **BGP Lab for SREs**! This lab is designed to help you develop a
+solid understanding of BGP and networking fundamentals and troubleshooting
+techniques, enabling you to effectively manage and optimize network routing in
+large-scale environments.
 
 ## Lab Overview
 
 This lab includes:
-1. **Containerlab Topology**: A pre-configured lab setup to emulate simple real-world networking scenarios. Topology diagram is available in [PDF](topology.pdf) or [SVG](topology.svg) formats.
-2. **Configuration Tasks**: Hands-on exercises to set up and optimize networking.
-3. **Troubleshooting Tasks**: Practical challenges to diagnose and resolve common networking issues.
+1. **Containerlab Topology**: A pre-configured lab setup to emulate simple
+   real-world networking scenarios. Topology diagram is available in
+   [PDF](topology.pdf) or [SVG](topology.svg) formats.
+2. **Configuration Tasks**: Hands-on exercises to set up and optimize
+   networking.
+3. **Troubleshooting Tasks**: Practical challenges to diagnose and resolve
+   common networking issues.
 
-All scenarios in this lab are vendor-neutral. They focus on common BGP setups, ACLs, and firewall rules, without using vendor-specific features or forwarding settings.
+All scenarios in this lab are vendor-neutral. They focus on common BGP setups,
+ACLs, and firewall rules, without using vendor-specific features or forwarding
+settings.
 
 ## Requirements
 
 To complete this lab, you'll need:
-- **Containerlab** installed on your machine. Follow [this installation guide](https://containerlab.dev/). For MacOS users, running Containerlab via Docker Desktop might present issues. It's recommended to utilize a straightforward Linux virtual machine with Docker installed. You can follow [these instructions](VM.md) to set up a VM using Qemu and install Containerlab within it.
-- A text editor for modifying configuration files. If you are using the VM, it is recommended to choose an editor that can connect to a remote machine (e.g., VSCode, Zed).
+- **Containerlab** installed on your machine. Follow [this installation
+  guide](https://containerlab.dev/). For MacOS users, running Containerlab via
+  Docker Desktop might present issues. It's recommended to utilize a
+  straightforward Linux virtual machine with Docker installed. You can follow
+  [these instructions](VM.md) to set up a VM using Qemu and install Containerlab
+  within it.
+- A text editor for modifying configuration files. If you are using the VM, it
+  is recommended to choose an editor that can connect to a remote machine (e.g.,
+  VSCode, Zed).
 
 ## Getting Started
 
@@ -30,8 +46,8 @@ To complete this lab, you'll need:
     sudo containerlab deploy
     ```
 
-3. **Access lab devices**:
-    If lab topology starts successfully, you can list docker containers and run linux or BIRD commands normally
+3. **Access lab devices**: If lab topology starts successfully, you can list
+    docker containers and run linux or BIRD commands normally
     ```
     lab@lab:~/bgp-container-lab$ docker ps
     CONTAINER ID   IMAGE           COMMAND     CREATED          STATUS          PORTS     NAMES
@@ -68,6 +84,86 @@ To complete this lab, you'll need:
     kernelv6   Kernel     master6    up     14:39:29.182
     lab01      BGP        ---        up     15:15:51.814  Established
     transit02  BGP        ---        up     14:39:32.990  Established
+    ```
+
+    You can also use containerlab specific commands. Run `clab help` to list all
+    containerlab subcommands, and `clab help <cmd>` for information about
+    specific subcommands and their flags (or visit the [command reference](https://containerlab.dev/cmd/inspect/).
+    
+    ```
+    lab@lab:~bgp-container-lab$ clab inspect
+    22:22:59 INFO Parsing & checking topology file=bgp-lab.clab.yaml
+    ╭──────────────────────────────┬───────────────┬─────────┬────────────────────╮
+    │             Name             │   Kind/Image  │  State  │   IPv4/6 Address   │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-eyeball01.tra01 │ linux         │ running │ 172.20.20.17       │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::11 │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-eyeball01.tra02 │ linux         │ running │ 172.20.20.6        │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::6  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-eyeball01.tra03 │ linux         │ running │ 172.20.20.9        │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::9  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-router01.lab01  │ linux         │ running │ 172.20.20.14       │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::e  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-router01.lab02  │ linux         │ running │ 172.20.20.3        │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::3  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-router01.tra01  │ linux         │ running │ 172.20.20.8        │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::8  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-router01.tra02  │ linux         │ running │ 172.20.20.16       │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::10 │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-router01.tra03  │ linux         │ running │ 172.20.20.10       │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::a  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-router02.tra02  │ linux         │ running │ 172.20.20.7        │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::7  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-router03.tra02  │ linux         │ running │ 172.20.20.12       │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::c  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-server01.lab01  │ linux         │ running │ 172.20.20.4        │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::4  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-server01.lab02  │ linux         │ running │ 172.20.20.15       │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::f  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-server02.lab01  │ linux         │ running │ 172.20.20.2        │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::2  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-server02.lab02  │ linux         │ running │ 172.20.20.5        │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::5  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-server03.lab01  │ linux         │ running │ 172.20.20.13       │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::d  │
+    ├──────────────────────────────┼───────────────┼─────────┼────────────────────┤
+    │ clab-bgp-lab-server03.lab02  │ linux         │ running │ 172.20.20.11       │
+    │                              │ alpine:latest │         │ 3fff:172:20:20::b  │
+    ╰──────────────────────────────┴───────────────┴─────────┴────────────────────╯
+    lab@lab:~bgp-container-lab$ clab exec --label clab-node-name=router01.tra01 --cmd 'ip -br a'
+    22:31:28 INFO Executed command node=clab-bgp-lab-router01.tra01 command="ip -br a"
+      stdout=
+      │ lo               UNKNOWN        127.0.0.1/8 10.101.254.1/32 fc00:b:101::254:1/128 ::1/128
+      │ eth0@if83        UP             172.20.20.8/24 3fff:172:20:20::8/64 fe80::42:acff:fe14:1408/64
+      │ eth1@if94        UP             10.101.0.1/30 fc00:b:101::1/126 fe80::a8c1:abff:fed0:21d3/64
+      │ eth2@if104       UP             10.102.101.2/30 fc00:b:102::101:2/126 fe80::a8c1:abff:fe20:9025/64
+
+    lab@lab:~bgp-container-lab$ clab exec --label clab-node-name=router01.tra01 --cmd 'birdc show protocols'
+    22:33:20 INFO Executed command node=clab-bgp-lab-router01.tra01 command="birdc show protocols"
+      stdout=
+      │ BIRD 3.1.2 ready.
+      │ Name       Proto      Table      State  Since         Info
+      │ kernelv4   Kernel     master4    up     02:19:11.632
+      │ kernelv6   Kernel     master6    up     02:19:11.632
+      │ lab01      BGP        ---        up     02:19:23.121  Established
+      │ transit02  BGP        ---        up     02:19:24.510  Established
+      │ device1    Device     ---        up     02:19:11.632
+      │ direct1    Direct     ---        up     02:19:11.632
+    
     ```
 
 ## Lab Tasks

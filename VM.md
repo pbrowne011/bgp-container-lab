@@ -1,8 +1,12 @@
 ## Preparing a virtual machine for Containerlab
 
-This guide is designed for MacOS users with ARM (M1 and further) hardware. If you have an older Intel Mac, you will need to modify this guide yourself, but it is straightforward.
+This guide is designed for MacOS users with ARM (M1 and further) hardware. If
+you have an older Intel Mac, you will need to modify this guide yourself, but it
+is straightforward.
 
-This guide sets up a virtual machine with 8GiB of RAM and a 10GiB virtual hard drive. This configuration is sufficient to run all scenarios in this lab. However, if resources are limited, feel free to adjust it.
+This guide sets up a virtual machine with 8GiB of RAM and a 10GiB virtual hard
+drive. This configuration is sufficient to run all scenarios in this
+lab. However, if resources are limited, feel free to adjust it.
 
 1. **Install Qemu**:
 
@@ -47,7 +51,12 @@ This guide sets up a virtual machine with 8GiB of RAM and a 10GiB virtual hard d
 
 4. **Start the virtual machine**:
 
-    To start the virtual machine, save this script as a .sh file in the same directory, and modify it if needed. Typically no changes are required besides `NIC_HOST_INTERFACE`, which should be a host interface with DHCP and Internet access. Normally it is your laptops WiFi interface. The virtual machine will be bridged to this interface and will obtain its own IP address.
+    To start the virtual machine, save this script as a .sh file in the same
+    directory, and modify it if needed. Typically no changes are required
+    besides `NIC_HOST_INTERFACE`, which should be a host interface with DHCP and
+    Internet access. Normally it is your laptops WiFi interface. The virtual
+    machine will be bridged to this interface and will obtain its own IP
+    address.
 
     ```bash
 
@@ -65,7 +74,11 @@ This guide sets up a virtual machine with 8GiB of RAM and a 10GiB virtual hard d
         -nographic
     ```
 
-    Running this script launches the VM in the current shell, eliminating the need for a GUI or separate console window. You can reuse this script to return to the VM after a pause, as there is no state to maintain apart from the disk image. Exit the VM and terminate Qemu with the Ctrl+A X key sequence.
+    Running this script launches the VM in the current shell, eliminating the
+    need for a GUI or separate console window. You can reuse this script to
+    return to the VM after a pause, as there is no state to maintain apart from
+    the disk image. Exit the VM and terminate Qemu with the Ctrl+A X key
+    sequence.
 
 5. **Do the minimal configuration**:
 
@@ -103,7 +116,8 @@ This guide sets up a virtual machine with 8GiB of RAM and a 10GiB virtual hard d
 
 6. **Switch to SSH and proceed with configuration**:
 
-    Connect to the virtual machine via SSH using the `lab` user and run following script.
+    Connect to the virtual machine via SSH using the `lab` user and run
+    following script.
 
     ```bash
     # Install Docker
@@ -120,4 +134,5 @@ This guide sets up a virtual machine with 8GiB of RAM and a 10GiB virtual hard d
     sudo apt update && sudo apt -y install containerlab
     ```
 
-7. Your VM is now fully prepared to run Containerlab! Proceed with instructions in [README](README.md#getting-started).
+7. Your VM is now fully prepared to run Containerlab! Proceed with instructions
+   in [README](README.md#getting-started).
